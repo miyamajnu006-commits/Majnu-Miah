@@ -86,23 +86,27 @@ jobs:
 
           yes | "$SDKMANAGER" --sdk_root="$SDK_DIR" --licenses >/dev/null 2>&1 || true
 
-          "$SDKMANAGER" --sdk_root="$SDK_DIR" "platform-tools" || true
+          yes | "$SDKMANAGER" --sdk_root="$SDK_DIR" "platform-tools" >/dev/null 2>&1 || true
           for ch in 0 1 2 3; do
             if [ -d "$SDK_DIR/platforms/android-37" ]; then
               break
             fi
-            "$SDKMANAGER" --sdk_root="$SDK_DIR" --channel="$ch" "platforms;android-37" || true
+            yes | "$SDKMANAGER" --sdk_root="$SDK_DIR" --channel="$ch" "platforms;android-37" || true
           done
 
           LATEST_BT=$("$SDKMANAGER" --sdk_root="$SDK_DIR" --list 2>/dev/null | grep -oE 'build-tools;[0-9]+\.[0-9]+\.[0-9]+' | sort -V | tail -n 1 || true)
           if [ -n "$LATEST_BT" ]; then
-            "$SDKMANAGER" --sdk_root="$SDK_DIR" "$LATEST_BT" || true
+            yes | "$SDKMANAGER" --sdk_root="$SDK_DIR" "$LATEST_BT" || true
           fi
 
           echo "Installed platforms:"
           ls -la "$SDK_DIR/platforms" || true
           echo "Installed build-tools:"
           ls -la "$SDK_DIR/build-tools" || true
+          if [ ! -d "$SDK_DIR/platforms/android-37" ]; then
+            echo "WARNING: platforms;android-37 was not installed. Available platforms on sdkmanager:"
+            "$SDKMANAGER" --sdk_root="$SDK_DIR" --channel=3 --list 2>/dev/null | grep -E "platforms;|build-tools;" | tail -n 20 || true
+          fi
 
       - name: Prepare Gradle, keystores & env
         shell: bash
