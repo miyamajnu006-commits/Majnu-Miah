@@ -1,0 +1,27 @@
+<resources>
+    <string name="app_name">Los Santosh</string>
+    <string name="los_santosh_banner_desc">Los Santosh golden hour city skyline and sports coupe</string>
+    <string name="online_edition_badge">OPEN WORLD MULTIPLAYER</string>
+    <string name="auth_subtitle">Drive, drift, stunt, and squad up with live voice chat across the sun-soaked streets of Los Santosh.</string>
+    <string name="sign_in_with_google">Sign in with Google</string>
+    <string name="connecting_los_santosh">Entering Los Santosh...</string>
+    <string name="quick_play_cta">DROP INTO LOS SANTOSH</string>
+    <string name="create_session">Create Session</string>
+    <string name="garage_profile">Callsign &amp; Garage</string>
+    <string name="sign_out">Sign Out</string>
+    <string name="public_sessions_header">Public Free Roam Sessions</string>
+    <string name="crew_sessions_header">Your Crew Sessions</string>
+    <string name="empty_sessions_tip">No active sessions yet. Tap Drop Into Los Santosh or create a custom lobby.</string>
+    <string name="voice_ptt_hint">HOLD TO TALK</string>
+    <string name="enter_vehicle">ENTER</string>
+    <string name="exit_vehicle">EXIT</string>
+    <string name="gas_pedal">GAS</string>
+    <string name="brake_pedal">REV</string>
+    <string name="drift_pedal">DRIFT</string>
+    <string name="nitro_pedal">NITRO</string>
+    <string name="sprint_btn">SPRINT</string>
+    <string name="jump_btn">JUMP</string>
+    <string name="creator_credit">Created by majnu</string>
+    <string name="ifruit_phone_desc">Open iFruit Smartphone</string>
+    <string name="camera_mode_desc">Switch Camera Angle</string>
+</resources>

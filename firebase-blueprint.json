@@ -1,0 +1,372 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Player career profile and preferred vehicle in Los Santosh",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the player"
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Player callsign shown in Los Santosh"
+        },
+        "avatarColor": {
+          "type": "string",
+          "description": "Hex color for player vehicle and radar blip"
+        },
+        "cash": {
+          "type": "integer",
+          "description": "Total in-game cash earned"
+        },
+        "stuntScore": {
+          "type": "integer",
+          "description": "Accumulated stunt air-time and drift points"
+        },
+        "preferredVehicle": {
+          "type": "string",
+          "enum": ["FOOT", "BANSHEE", "INFERNUS", "BUFFALO", "SANDKING", "LSPD"],
+          "description": "Default spawned vehicle or on-foot state"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of profile creation via FieldValue.serverTimestamp()"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last profile update via FieldValue.serverTimestamp()"
+        }
+      },
+      "required": ["userId", "displayName", "avatarColor", "cash", "stuntScore", "preferredVehicle", "createdAt", "updatedAt"]
+    },
+    "GameSession": {
+      "title": "GameSession",
+      "description": "Real-time Los Santosh multiplayer open-world session",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "UID of the session host"
+        },
+        "name": {
+          "type": "string",
+          "description": "Session display name"
+        },
+        "visibility": {
+          "type": "string",
+          "enum": ["PUBLIC", "CREW"],
+          "description": "Public open lobby or private crew session"
+        },
+        "timeOfDay": {
+          "type": "string",
+          "enum": ["GOLDEN_HOUR", "NOON", "NEON_NIGHT"],
+          "description": "World lighting atmosphere preset"
+        },
+        "districtFocus": {
+          "type": "string",
+          "description": "Primary Los Santosh spawn district"
+        },
+        "memberUids": {
+          "type": "string",
+          "description": "Bounded list of joined player UIDs (max 24)"
+        },
+        "maxPlayers": {
+          "type": "integer",
+          "description": "Maximum concurrent players in session"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp via FieldValue.serverTimestamp()"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp via FieldValue.serverTimestamp()"
+        }
+      },
+      "required": ["ownerId", "name", "visibility", "timeOfDay", "districtFocus", "memberUids", "maxPlayers", "createdAt", "updatedAt"]
+    },
+    "PlayerState": {
+      "title": "PlayerState",
+      "description": "Live multiplayer vehicle and character transform state",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID"
+        },
+        "sessionId": {
+          "type": "string",
+          "description": "Parent session identifier"
+        },
+        "sessionVisibility": {
+          "type": "string",
+          "enum": ["PUBLIC", "CREW"],
+          "description": "Denormalized session visibility for query alignment"
+        },
+        "memberUids": {
+          "type": "string",
+          "description": "Denormalized crew member UID list for crew query alignment"
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Player callsign"
+        },
+        "avatarColor": {
+          "type": "string",
+          "description": "Hex color of player vehicle"
+        },
+        "x": {
+          "type": "number",
+          "description": "World X coordinate"
+        },
+        "y": {
+          "type": "number",
+          "description": "World Y altitude"
+        },
+        "z": {
+          "type": "number",
+          "description": "World Z coordinate"
+        },
+        "heading": {
+          "type": "number",
+          "description": "Heading angle in degrees"
+        },
+        "speed": {
+          "type": "number",
+          "description": "Forward speed in m/s"
+        },
+        "vx": {
+          "type": "number",
+          "description": "Velocity X component"
+        },
+        "vz": {
+          "type": "number",
+          "description": "Velocity Z component"
+        },
+        "vehicleType": {
+          "type": "string",
+          "enum": ["FOOT", "BANSHEE", "INFERNUS", "BUFFALO", "SANDKING", "LSPD"],
+          "description": "Active vehicle model or FOOT"
+        },
+        "talking": {
+          "type": "boolean",
+          "description": "Whether the player microphone is actively transmitting"
+        },
+        "wantedStars": {
+          "type": "integer",
+          "description": "Current LSPD wanted level from 0 to 5"
+        },
+        "cash": {
+          "type": "integer",
+          "description": "Current player cash"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp via FieldValue.serverTimestamp()"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp via FieldValue.serverTimestamp()"
+        }
+      },
+      "required": ["userId", "sessionId", "sessionVisibility", "memberUids", "displayName", "avatarColor", "x", "y", "z", "heading", "speed", "vx", "vz", "vehicleType", "talking", "wantedStars", "cash", "createdAt", "updatedAt"]
+    },
+    "VoiceStream": {
+      "title": "VoiceStream",
+      "description": "Real-time compressed voice chat packet frame per speaker",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Speaker Firebase Auth UID"
+        },
+        "sessionId": {
+          "type": "string",
+          "description": "Parent session ID"
+        },
+        "sessionVisibility": {
+          "type": "string",
+          "enum": ["PUBLIC", "CREW"],
+          "description": "Denormalized visibility"
+        },
+        "memberUids": {
+          "type": "string",
+          "description": "Denormalized member UIDs"
+        },
+        "speakerName": {
+          "type": "string",
+          "description": "Speaker display name"
+        },
+        "sequence": {
+          "type": "integer",
+          "description": "Monotonic packet sequence counter"
+        },
+        "sampleRate": {
+          "type": "integer",
+          "description": "Audio sample rate in Hz"
+        },
+        "codec": {
+          "type": "string",
+          "enum": ["MULAW_8K"],
+          "description": "Audio encoding format"
+        },
+        "audioBase64": {
+          "type": "string",
+          "description": "Base64-encoded compressed mu-law audio frame"
+        },
+        "active": {
+          "type": "boolean",
+          "description": "True while speaker is actively transmitting"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp via FieldValue.serverTimestamp()"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp via FieldValue.serverTimestamp()"
+        }
+      },
+      "required": ["userId", "sessionId", "sessionVisibility", "memberUids", "speakerName", "sequence", "sampleRate", "codec", "audioBase64", "active", "createdAt", "updatedAt"]
+    },
+    "ChatMessage": {
+      "title": "ChatMessage",
+      "description": "In-session quick comms and radio text message",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Sender Firebase Auth UID"
+        },
+        "sessionId": {
+          "type": "string",
+          "description": "Parent session ID"
+        },
+        "sessionVisibility": {
+          "type": "string",
+          "enum": ["PUBLIC", "CREW"],
+          "description": "Denormalized visibility"
+        },
+        "memberUids": {
+          "type": "string",
+          "description": "Denormalized member UIDs"
+        },
+        "senderName": {
+          "type": "string",
+          "description": "Sender callsign"
+        },
+        "text": {
+          "type": "string",
+          "description": "Radio message content"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp via FieldValue.serverTimestamp()"
+        }
+      },
+      "required": ["userId", "sessionId", "sessionVisibility", "memberUids", "senderName", "text", "createdAt"]
+    },
+    "InstaPost": {
+      "title": "InstaPost",
+      "description": "In-game SnapGram social feed post shared in real time",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Author Firebase Auth UID"
+        },
+        "sessionId": {
+          "type": "string",
+          "description": "Parent session ID"
+        },
+        "sessionVisibility": {
+          "type": "string",
+          "enum": ["PUBLIC", "CREW"],
+          "description": "Denormalized visibility"
+        },
+        "memberUids": {
+          "type": "string",
+          "description": "Denormalized member UIDs"
+        },
+        "authorName": {
+          "type": "string",
+          "description": "Author callsign"
+        },
+        "authorColor": {
+          "type": "string",
+          "description": "Author hex accent color"
+        },
+        "district": {
+          "type": "string",
+          "description": "Los Santosh district tag"
+        },
+        "vehicleType": {
+          "type": "string",
+          "enum": ["FOOT", "BANSHEE", "INFERNUS", "BUFFALO", "SANDKING", "LSPD"],
+          "description": "Featured ride"
+        },
+        "caption": {
+          "type": "string",
+          "description": "SnapGram post caption"
+        },
+        "filterStyle": {
+          "type": "string",
+          "enum": ["SUNSET", "NOIR", "VICE", "GOLD"],
+          "description": "Photo card visual filter"
+        },
+        "likedBy": {
+          "type": "string",
+          "description": "Bounded list of UIDs who liked the post"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp via FieldValue.serverTimestamp()"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp via FieldValue.serverTimestamp()"
+        }
+      },
+      "required": ["userId", "sessionId", "sessionVisibility", "memberUids", "authorName", "authorColor", "district", "vehicleType", "caption", "filterStyle", "likedBy", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Owner-scoped Los Santosh player career profile"
+    },
+    "/sessions/{sessionId}": {
+      "schema": { "$ref": "#/entities/GameSession" },
+      "description": "Multiplayer open-world Los Santosh sessions"
+    },
+    "/sessions/{sessionId}/players/{playerId}": {
+      "schema": { "$ref": "#/entities/PlayerState" },
+      "description": "Live multiplayer positions, velocities, and vehicle states"
+    },
+    "/sessions/{sessionId}/voiceStreams/{speakerId}": {
+      "schema": { "$ref": "#/entities/VoiceStream" },
+      "description": "Real-time mu-law voice audio stream frames per speaker"
+    },
+    "/sessions/{sessionId}/chatMessages/{messageId}": {
+      "schema": { "$ref": "#/entities/ChatMessage" },
+      "description": "Session radio text messages"
+    },
+    "/sessions/{sessionId}/instaPosts/{postId}": {
+      "schema": { "$ref": "#/entities/InstaPost" },
+      "description": "In-game SnapGram real-time social posts"
+    }
+  }
+}

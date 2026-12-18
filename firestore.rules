@@ -1,0 +1,369 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isValidColor(color) {
+      return color is string && color.matches('^#[0-9A-Fa-f]{6}$');
+    }
+
+    function isValidVisibility(vis) {
+      return vis in ['PUBLIC', 'CREW'];
+    }
+
+    function isValidVehicleType(vehicle) {
+      return vehicle in ['FOOT', 'BANSHEE', 'INFERNUS', 'BUFFALO', 'SANDKING', 'LSPD'];
+    }
+
+    function isValidTimeOfDay(tod) {
+      return tod in ['GOLDEN_HOUR', 'NOON', 'NEON_NIGHT'];
+    }
+
+    function isValidUserProfile(data) {
+      return data.userId is string &&
+             data.userId == request.auth.uid &&
+             data.displayName is string &&
+             data.displayName.size() >= 1 &&
+             data.displayName.size() <= 40 &&
+             isValidColor(data.avatarColor) &&
+             data.cash is int &&
+             data.cash >= 0 &&
+             data.cash <= 999999999 &&
+             data.stuntScore is int &&
+             data.stuntScore >= 0 &&
+             data.stuntScore <= 999999999 &&
+             isValidVehicleType(data.preferredVehicle) &&
+             data.createdAt is timestamp &&
+             data.createdAt <= request.time &&
+             data.updatedAt is timestamp &&
+             data.updatedAt <= request.time;
+    }
+
+    function isValidGameSession(data) {
+      return data.ownerId is string &&
+             data.ownerId.size() >= 1 &&
+             data.ownerId.size() <= 128 &&
+             data.name is string &&
+             data.name.size() >= 2 &&
+             data.name.size() <= 40 &&
+             isValidVisibility(data.visibility) &&
+             isValidTimeOfDay(data.timeOfDay) &&
+             data.districtFocus is string &&
+             data.districtFocus.size() >= 2 &&
+             data.districtFocus.size() <= 40 &&
+             data.memberUids is list &&
+             data.memberUids.size() >= 1 &&
+             data.memberUids.size() <= 24 &&
+             data.memberUids[0] is string &&
+             data.maxPlayers is int &&
+             data.maxPlayers >= 2 &&
+             data.maxPlayers <= 24 &&
+             data.createdAt is timestamp &&
+             data.createdAt <= request.time &&
+             data.updatedAt is timestamp &&
+             data.updatedAt <= request.time;
+    }
+
+    function isValidPlayerState(data, sessionId) {
+      return data.userId is string &&
+             data.userId == request.auth.uid &&
+             data.sessionId is string &&
+             data.sessionId == sessionId &&
+             isValidVisibility(data.sessionVisibility) &&
+             data.memberUids is list &&
+             data.memberUids.size() <= 24 &&
+             (data.memberUids.size() == 0 || data.memberUids[0] is string) &&
+             data.displayName is string &&
+             data.displayName.size() >= 1 &&
+             data.displayName.size() <= 40 &&
+             isValidColor(data.avatarColor) &&
+             data.x is number && data.x >= -2000 && data.x <= 2000 &&
+             data.y is number && data.y >= -50 && data.y <= 500 &&
+             data.z is number && data.z >= -2000 && data.z <= 2000 &&
+             data.heading is number && data.heading >= -720 && data.heading <= 720 &&
+             data.speed is number && data.speed >= -150 && data.speed <= 250 &&
+             data.vx is number && data.vx >= -250 && data.vx <= 250 &&
+             data.vz is number && data.vz >= -250 && data.vz <= 250 &&
+             isValidVehicleType(data.vehicleType) &&
+             data.talking is bool &&
+             data.wantedStars is int &&
+             data.wantedStars >= 0 &&
+             data.wantedStars <= 5 &&
+             data.cash is int &&
+             data.cash >= 0 &&
+             data.cash <= 999999999 &&
+             data.createdAt is timestamp &&
+             data.createdAt <= request.time &&
+             data.updatedAt is timestamp &&
+             data.updatedAt <= request.time;
+    }
+
+    function isValidVoiceStream(data, sessionId) {
+      return data.userId is string &&
+             data.userId == request.auth.uid &&
+             data.sessionId is string &&
+             data.sessionId == sessionId &&
+             isValidVisibility(data.sessionVisibility) &&
+             data.memberUids is list &&
+             data.memberUids.size() <= 24 &&
+             (data.memberUids.size() == 0 || data.memberUids[0] is string) &&
+             data.speakerName is string &&
+             data.speakerName.size() >= 1 &&
+             data.speakerName.size() <= 40 &&
+             data.sequence is int &&
+             data.sequence >= 0 &&
+             data.sampleRate is int &&
+             data.sampleRate >= 8000 &&
+             data.sampleRate <= 16000 &&
+             data.codec is string &&
+             data.codec == 'MULAW_8K' &&
+             data.audioBase64 is string &&
+             data.audioBase64.size() <= 16000 &&
+             data.active is bool &&
+             data.createdAt is timestamp &&
+             data.createdAt <= request.time &&
+             data.updatedAt is timestamp &&
+             data.updatedAt <= request.time;
+    }
+
+    function isValidChatMessage(data, sessionId) {
+      return data.userId is string &&
+             data.userId == request.auth.uid &&
+             data.sessionId is string &&
+             data.sessionId == sessionId &&
+             isValidVisibility(data.sessionVisibility) &&
+             data.memberUids is list &&
+             data.memberUids.size() <= 24 &&
+             (data.memberUids.size() == 0 || data.memberUids[0] is string) &&
+             data.senderName is string &&
+             data.senderName.size() >= 1 &&
+             data.senderName.size() <= 40 &&
+             data.text is string &&
+             data.text.size() >= 1 &&
+             data.text.size() <= 200 &&
+             data.createdAt is timestamp &&
+             data.createdAt <= request.time;
+    }
+
+    function isValidInstaPost(data, sessionId) {
+      return data.userId is string &&
+             data.userId.size() >= 1 &&
+             data.userId.size() <= 128 &&
+             data.sessionId is string &&
+             data.sessionId == sessionId &&
+             isValidVisibility(data.sessionVisibility) &&
+             data.memberUids is list &&
+             data.memberUids.size() <= 24 &&
+             (data.memberUids.size() == 0 || data.memberUids[0] is string) &&
+             data.authorName is string &&
+             data.authorName.size() >= 1 &&
+             data.authorName.size() <= 40 &&
+             isValidColor(data.authorColor) &&
+             data.district is string &&
+             data.district.size() >= 2 &&
+             data.district.size() <= 40 &&
+             isValidVehicleType(data.vehicleType) &&
+             data.caption is string &&
+             data.caption.size() >= 1 &&
+             data.caption.size() <= 220 &&
+             data.filterStyle in ['SUNSET', 'NOIR', 'VICE', 'GOLD'] &&
+             data.likedBy is list &&
+             data.likedBy.size() <= 24 &&
+             (data.likedBy.size() == 0 || data.likedBy[0] is string) &&
+             data.createdAt is timestamp &&
+             data.createdAt <= request.time &&
+             data.updatedAt is timestamp &&
+             data.updatedAt <= request.time;
+    }
+
+    match /users/{userId} {
+      allow get, list: if isSignedIn() && request.auth.uid == userId;
+
+      allow create: if isSignedIn() &&
+                       isValidId(userId) &&
+                       request.auth.uid == userId &&
+                       incoming().keys().hasAll(['userId', 'displayName', 'avatarColor', 'cash', 'stuntScore', 'preferredVehicle', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'displayName', 'avatarColor', 'cash', 'stuntScore', 'preferredVehicle', 'createdAt', 'updatedAt']) &&
+                       isValidUserProfile(incoming());
+
+      allow update: if isSignedIn() &&
+                       isValidId(userId) &&
+                       request.auth.uid == userId &&
+                       isValidUserProfile(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'avatarColor', 'cash', 'stuntScore', 'preferredVehicle', 'updatedAt']);
+
+      allow delete: if isSignedIn() && isValidId(userId) && request.auth.uid == userId;
+    }
+
+    match /sessions/{sessionId} {
+      allow get, list: if isSignedIn() &&
+                          (existing().visibility == 'PUBLIC' || request.auth.uid in existing().memberUids);
+
+      allow create: if isSignedIn() &&
+                       isValidId(sessionId) &&
+                       incoming().ownerId == request.auth.uid &&
+                       request.auth.uid in incoming().memberUids &&
+                       incoming().keys().hasAll(['ownerId', 'name', 'visibility', 'timeOfDay', 'districtFocus', 'memberUids', 'maxPlayers', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['ownerId', 'name', 'visibility', 'timeOfDay', 'districtFocus', 'memberUids', 'maxPlayers', 'createdAt', 'updatedAt']) &&
+                       isValidGameSession(incoming());
+
+      allow update: if isSignedIn() &&
+                       isValidId(sessionId) &&
+                       isValidGameSession(incoming()) &&
+                       incoming().ownerId == existing().ownerId &&
+                       incoming().createdAt == existing().createdAt &&
+                       (
+                         (request.auth.uid == existing().ownerId &&
+                          incoming().diff(existing()).affectedKeys().hasOnly(['name', 'visibility', 'timeOfDay', 'districtFocus', 'memberUids', 'maxPlayers', 'updatedAt'])) ||
+                         ((existing().visibility == 'PUBLIC' || request.auth.uid in existing().memberUids) &&
+                          incoming().diff(existing()).affectedKeys().hasOnly(['memberUids', 'updatedAt']) &&
+                          ((request.auth.uid in incoming().memberUids &&
+                            !(request.auth.uid in existing().memberUids) &&
+                            incoming().memberUids.size() == existing().memberUids.size() + 1 &&
+                            incoming().memberUids.hasAll(existing().memberUids)) ||
+                           (!(request.auth.uid in incoming().memberUids) &&
+                            request.auth.uid in existing().memberUids &&
+                            existing().memberUids.hasAll(incoming().memberUids) &&
+                            incoming().memberUids.size() == existing().memberUids.size() - 1)))
+                       );
+
+      allow delete: if isSignedIn() && isValidId(sessionId) && existing().ownerId == request.auth.uid;
+
+      match /players/{playerId} {
+        allow get, list: if isSignedIn() &&
+                            (existing().sessionVisibility == 'PUBLIC' ||
+                             request.auth.uid == existing().userId ||
+                             request.auth.uid in existing().memberUids);
+
+        allow create: if isSignedIn() &&
+                         isValidId(sessionId) &&
+                         isValidId(playerId) &&
+                         request.auth.uid == playerId &&
+                         exists(/databases/$(database)/documents/sessions/$(sessionId)) &&
+                         incoming().keys().hasAll(['userId', 'sessionId', 'sessionVisibility', 'memberUids', 'displayName', 'avatarColor', 'x', 'y', 'z', 'heading', 'speed', 'vx', 'vz', 'vehicleType', 'talking', 'wantedStars', 'cash', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'sessionId', 'sessionVisibility', 'memberUids', 'displayName', 'avatarColor', 'x', 'y', 'z', 'heading', 'speed', 'vx', 'vz', 'vehicleType', 'talking', 'wantedStars', 'cash', 'createdAt', 'updatedAt']) &&
+                         isValidPlayerState(incoming(), sessionId);
+
+        allow update: if isSignedIn() &&
+                         isValidId(sessionId) &&
+                         isValidId(playerId) &&
+                         request.auth.uid == playerId &&
+                         isValidPlayerState(incoming(), sessionId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().sessionId == existing().sessionId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['sessionVisibility', 'memberUids', 'displayName', 'avatarColor', 'x', 'y', 'z', 'heading', 'speed', 'vx', 'vz', 'vehicleType', 'talking', 'wantedStars', 'cash', 'updatedAt']);
+
+        allow delete: if isSignedIn() && isValidId(sessionId) && isValidId(playerId) && request.auth.uid == playerId;
+      }
+
+      match /voiceStreams/{speakerId} {
+        allow get, list: if isSignedIn() &&
+                            (existing().sessionVisibility == 'PUBLIC' ||
+                             request.auth.uid == existing().userId ||
+                             request.auth.uid in existing().memberUids);
+
+        allow create: if isSignedIn() &&
+                         isValidId(sessionId) &&
+                         isValidId(speakerId) &&
+                         request.auth.uid == speakerId &&
+                         exists(/databases/$(database)/documents/sessions/$(sessionId)) &&
+                         incoming().keys().hasAll(['userId', 'sessionId', 'sessionVisibility', 'memberUids', 'speakerName', 'sequence', 'sampleRate', 'codec', 'audioBase64', 'active', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'sessionId', 'sessionVisibility', 'memberUids', 'speakerName', 'sequence', 'sampleRate', 'codec', 'audioBase64', 'active', 'createdAt', 'updatedAt']) &&
+                         isValidVoiceStream(incoming(), sessionId);
+
+        allow update: if isSignedIn() &&
+                         isValidId(sessionId) &&
+                         isValidId(speakerId) &&
+                         request.auth.uid == speakerId &&
+                         isValidVoiceStream(incoming(), sessionId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().sessionId == existing().sessionId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['sessionVisibility', 'memberUids', 'speakerName', 'sequence', 'sampleRate', 'codec', 'audioBase64', 'active', 'updatedAt']);
+
+        allow delete: if isSignedIn() && isValidId(sessionId) && isValidId(speakerId) && request.auth.uid == speakerId;
+      }
+
+      match /chatMessages/{messageId} {
+        allow get, list: if isSignedIn() &&
+                            (existing().sessionVisibility == 'PUBLIC' ||
+                             request.auth.uid == existing().userId ||
+                             request.auth.uid in existing().memberUids);
+
+        allow create: if isSignedIn() &&
+                         isValidId(sessionId) &&
+                         isValidId(messageId) &&
+                         exists(/databases/$(database)/documents/sessions/$(sessionId)) &&
+                         incoming().keys().hasAll(['userId', 'sessionId', 'sessionVisibility', 'memberUids', 'senderName', 'text', 'createdAt']) &&
+                         incoming().keys().hasOnly(['userId', 'sessionId', 'sessionVisibility', 'memberUids', 'senderName', 'text', 'createdAt']) &&
+                         isValidChatMessage(incoming(), sessionId);
+
+        allow update: if false;
+
+        allow delete: if isSignedIn() && isValidId(sessionId) && isValidId(messageId) && existing().userId == request.auth.uid;
+      }
+
+      match /instaPosts/{postId} {
+        allow get, list: if isSignedIn() &&
+                            (existing().sessionVisibility == 'PUBLIC' ||
+                             request.auth.uid == existing().userId ||
+                             request.auth.uid in existing().memberUids);
+
+        allow create: if isSignedIn() &&
+                         isValidId(sessionId) &&
+                         isValidId(postId) &&
+                         incoming().userId == request.auth.uid &&
+                         exists(/databases/$(database)/documents/sessions/$(sessionId)) &&
+                         incoming().keys().hasAll(['userId', 'sessionId', 'sessionVisibility', 'memberUids', 'authorName', 'authorColor', 'district', 'vehicleType', 'caption', 'filterStyle', 'likedBy', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'sessionId', 'sessionVisibility', 'memberUids', 'authorName', 'authorColor', 'district', 'vehicleType', 'caption', 'filterStyle', 'likedBy', 'createdAt', 'updatedAt']) &&
+                         isValidInstaPost(incoming(), sessionId);
+
+        allow update: if isSignedIn() &&
+                         isValidId(sessionId) &&
+                         isValidId(postId) &&
+                         isValidInstaPost(incoming(), sessionId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().sessionId == existing().sessionId &&
+                         incoming().createdAt == existing().createdAt &&
+                         (
+                           (request.auth.uid == existing().userId &&
+                            incoming().diff(existing()).affectedKeys().hasOnly(['caption', 'updatedAt'])) ||
+                           ((existing().sessionVisibility == 'PUBLIC' || request.auth.uid in existing().memberUids) &&
+                            incoming().diff(existing()).affectedKeys().hasOnly(['likedBy', 'updatedAt']) &&
+                            ((request.auth.uid in incoming().likedBy &&
+                              !(request.auth.uid in existing().likedBy) &&
+                              incoming().likedBy.size() == existing().likedBy.size() + 1 &&
+                              incoming().likedBy.hasAll(existing().likedBy)) ||
+                             (!(request.auth.uid in incoming().likedBy) &&
+                              request.auth.uid in existing().likedBy &&
+                              existing().likedBy.hasAll(incoming().likedBy) &&
+                              incoming().likedBy.size() == existing().likedBy.size() - 1)))
+                         );
+
+        allow delete: if isSignedIn() && isValidId(sessionId) && isValidId(postId) && existing().userId == request.auth.uid;
+      }
+    }
+  }
+}

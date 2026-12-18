@@ -1,0 +1,6 @@
+{
+  "name": "Los Santosh",
+  "description": "Open-world Los Santosh action sandbox with realistic vehicle physics, 3D city exploration, real-time multiplayer, and live voice chat.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
