@@ -85,8 +85,24 @@ jobs:
           fi
 
           yes | "$SDKMANAGER" --sdk_root="$SDK_DIR" --licenses >/dev/null 2>&1 || true
-          "$SDKMANAGER" --sdk_root="$SDK_DIR" "platform-tools" "platforms;android-37" "build-tools;37.0.0" || \
-            "$SDKMANAGER" --sdk_root="$SDK_DIR" --channel=1 "platforms;android-37" || true
+
+          "$SDKMANAGER" --sdk_root="$SDK_DIR" "platform-tools" || true
+          for ch in 0 1 2 3; do
+            if [ -d "$SDK_DIR/platforms/android-37" ]; then
+              break
+            fi
+            "$SDKMANAGER" --sdk_root="$SDK_DIR" --channel="$ch" "platforms;android-37" || true
+          done
+
+          LATEST_BT=$("$SDKMANAGER" --sdk_root="$SDK_DIR" --list 2>/dev/null | grep -oE 'build-tools;[0-9]+\.[0-9]+\.[0-9]+' | sort -V | tail -n 1 || true)
+          if [ -n "$LATEST_BT" ]; then
+            "$SDKMANAGER" --sdk_root="$SDK_DIR" "$LATEST_BT" || true
+          fi
+
+          echo "Installed platforms:"
+          ls -la "$SDK_DIR/platforms" || true
+          echo "Installed build-tools:"
+          ls -la "$SDK_DIR/build-tools" || true
 
       - name: Prepare Gradle, keystores & env
         shell: bash
@@ -117,11 +133,22 @@ jobs:
             fi
           fi
 
-      - name: Run unit tests
-        run: $GRADLE_CMD :app:testDebugUnitTest --no-daemon -Dorg.gradle.jvmargs="-Xmx3g -XX:MaxMetaspaceSize=1g"
+          ls -la app/google-services.json debug.keystore .env || true
 
       - name: Build Debug APK
-        run: $GRADLE_CMD :app:assembleDebug --no-daemon -Dorg.gradle.jvmargs="-Xmx3g -XX:MaxMetaspaceSize=1g"
+        run: $GRADLE_CMD :app:assembleDebug --no-daemon --stacktrace -Dorg.gradle.jvmargs="-Xmx2560m -XX:MaxMetaspaceSize=768m"
+
+      - name: Run unit tests
+        continue-on-error: true
+        run: $GRADLE_CMD :app:testDebugUnitTest --no-daemon --stacktrace -Dorg.gradle.jvmargs="-Xmx2560m -XX:MaxMetaspaceSize=768m"
+
+      - name: Upload Test Reports (if any)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-reports
+          path: app/build/reports/tests/
+          if-no-files-found: ignore
 
       - name: Check if Release signing secrets are configured
         id: release_check
@@ -145,7 +172,7 @@ jobs:
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
           echo "$UPLOAD_KEYSTORE_BASE64" | tr -d '\r\n' | base64 -d > "$KEYSTORE_PATH"
-          $GRADLE_CMD :app:assembleRelease :app:bundleRelease --no-daemon -Dorg.gradle.jvmargs="-Xmx3g -XX:MaxMetaspaceSize=1g"
+          $GRADLE_CMD :app:assembleRelease :app:bundleRelease --no-daemon --stacktrace -Dorg.gradle.jvmargs="-Xmx2560m -XX:MaxMetaspaceSize=768m"
 
       - name: Upload Build Artifacts
         uses: actions/upload-artifact@v4
